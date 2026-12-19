@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WinXR - Habitación 3D WebXR</title>
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <style>
+    body { margin: 0; overflow: hidden; font-family: system-ui, sans-serif; }
+    .hud {
+      position: fixed; top: 14px; left: 14px; right: 14px; z-index: 20;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      pointer-events: none;
+    }
+    .hud-group { display: flex; gap: 8px; flex-wrap: wrap; pointer-events: auto; }
+    .hud a, .hud button {
+      background: rgba(15, 23, 42, 0.85); color: #f8fafc; text-decoration: none;
+      border: 1px solid rgba(148,163,184,0.35); border-radius: 10px;
+      padding: 9px 14px; font-weight: 600; cursor: pointer; font-size: 13px;
+    }
+    .hud a:hover, .hud button:hover { background: #2563eb; }
+    .modal {
+      position: fixed; inset: 70px 40px 40px 40px; z-index: 30; display: none;
+      background: rgba(15, 23, 42, 0.96); border: 1px solid rgba(148,163,184,0.4);
+      border-radius: 14px; overflow: hidden; flex-direction: column;
+    }
+    .modal.open { display: flex; }
+    .modal-head {
+      padding: 10px 14px; background: #020617; color: #fff;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <div class="hud-group">
+      <a href="normal.html">🖥️ Volver a Desktop</a>
+      <button onclick="openPanel('Minecraft', 'https://websim.com/@Champion/minecraft-2')">⛏️ Minecraft</button>
+      <button onclick="openPanel('Navegador', 'https://www.google.com/?igu=1')">🌐 Navegador</button>
+      <button onclick="openPanel('Mapas', 'https://www.openstreetmap.org/export/embed.html?bbox=-64.75%2C10.08%2C-64.60%2C10.20&layer=mapnik')">🗺️ Mapas</button>
+      <button onclick="location.href='roblox-player:1'">🎮 Roblox PC</button>
+    </div>
+    <div class="hud-group">
+      <button onclick="enterVR()">🥽 Modo Original Meta Quest</button>
+    </div>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <strong id="mTitle">App</strong>
+      <button onclick="closePanel()">✕ Cerrar</button>
+    </div>
+    <iframe id="mFrame" src="about:blank"></iframe>
+  </div>
+
+  <a-scene id="scene" renderer="antialias: true" vr-mode-ui="enabled: false">
+    <!-- Habitación 3D -->
+    <a-sky color="#0f172a"></a-sky>
+    <a-plane position="0 0 0" rotation="-90 0 0" width="14" height="14" color="#1e293b"></a-plane>
+    <a-plane position="0 4 -6" width="14" height="8" color="#0b1120"></a-plane>
+    <a-plane position="-7 4 0" rotation="0 90 0" width="14" height="8" color="#111827"></a-plane>
+    <a-plane position="7 4 0" rotation="0 -90 0" width="14" height="8" color="#111827"></a-plane>
+    <a-plane position="0 8 0" rotation="90 0 0" width="14" height="14" color="#020617"></a-plane>
+
+    <!-- Luz ambiental -->
+    <a-light type="ambient" color="#cbd5e1" intensity="0.9"></a-light>
+    <a-light type="point" position="0 5 -1" color="#60a5fa" intensity="1.2"></a-light>
+
+    <!-- Panel central flotante tipo Meta Quest -->
+    <a-plane position="0 2.2 -3.2" width="4.4" height="2.2" color="#0f172a" material="opacity: 0.92; shader: flat">
+      <a-text value="WinXR Spatial OS" align="center" position="0 0.72 0.02" color="#f8fafc" width="5"></a-text>
+      <a-text value="Habitación 3D • WebXR / Emulador" align="center" position="0 0.42 0.02" color="#93c5fd" width="3.6"></a-text>
+
+      <a-box class="clickable" position="-1.4 -0.2 0.05" width="1.1" height="0.55" depth="0.08" color="#16a34a"
+        onclick="openPanel('Minecraft', 'https://websim.com/@Champion/minecraft-2')">
+        <a-text value="Minecraft" align="center" position="0 0 0.06" width="2.8" color="#fff"></a-text>
+      </a-box>
+      <a-box class="clickable" position="0 -0.2 0.05" width="1.1" height="0.55" depth="0.08" color="#2563eb"
+        onclick="openPanel('Navegador', 'https://www.google.com/?igu=1')">
+        <a-text value="Navegador" align="center" position="0 0 0.06" width="2.8" color="#fff"></a-text>
+      </a-box>
+      <a-box class="clickable" position="1.4 -0.2 0.05" width="1.1" height="0.55" depth="0.08" color="#7c3aed"
+        onclick="openPanel('Mapas', 'https://www.openstreetmap.org/export/embed.html?bbox=-64.75%2C10.08%2C-64.60%2C10.20&layer=mapnik')">
+        <a-text value="Mapas" align="center" position="0 0 0.06" width="2.8" color="#fff"></a-text>
+      </a-box>
+    </a-plane>
+
+    <!-- Cámara con cursor para PC y controles en VR -->
+    <a-entity position="0 1.6 1.5">
+      <a-camera wasd-controls look-controls>
+        <a-cursor color="#38bdf8" raycaster="objects: .clickable"></a-cursor>
+      </a-camera>
+    </a-entity>
+  </a-scene>
+
+  <script>
+    function enterVR() {
+      const scene = document.getElementById("scene");
+      if (scene.enterVR) scene.enterVR();
+    }
+    function openPanel(title, url) {
+      document.getElementById("mTitle").textContent = title;
+      document.getElementById("mFrame").src = url;
+      document.getElementById("modal").classList.add("open");
+    }
+    function closePanel() {
+      document.getElementById("modal").classList.remove("open");
+      document.getElementById("mFrame").src = "about:blank";
+    }
+  </script>
+</body>
+</html>
