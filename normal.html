@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WinXR Desktop</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; height: 100vh; overflow: hidden; color: #f8fafc;
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 50%, #312e81 100%);
+    }
+    .desktop-icons {
+      position: absolute; top: 16px; left: 16px; display: grid; gap: 14px;
+      grid-template-columns: repeat(2, 92px);
+    }
+    .icon {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      padding: 8px 4px; border-radius: 10px; cursor: pointer; text-align: center;
+      font-size: 12px; text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    }
+    .icon:hover { background: rgba(255,255,255,0.14); }
+    .icon span.emoji { font-size: 30px; }
+
+    .window {
+      position: absolute; top: 60px; left: 220px; width: 760px; height: 480px;
+      background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(148,163,184,0.35);
+      border-radius: 12px; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55); resize: both; min-width: 320px; min-height: 240px;
+    }
+    .titlebar {
+      padding: 8px 12px; background: rgba(2,6,23,0.9); cursor: move;
+      display: flex; justify-content: space-between; align-items: center; user-select: none;
+    }
+    .titlebar button {
+      background: #ef4444; color: #fff; border: 0; border-radius: 6px;
+      padding: 3px 9px; cursor: pointer; font-weight: 700;
+    }
+    .win-body { flex: 1; display: flex; flex-direction: column; overflow: auto; }
+    .win-body iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+    .pad { padding: 16px; display: grid; gap: 12px; }
+    .btn {
+      padding: 10px 14px; border-radius: 8px; border: 0; cursor: pointer;
+      background: #2563eb; color: #fff; font-weight: 600; text-decoration: none; display: inline-block; text-align: center;
+    }
+    .btn.alt { background: #7c3aed; }
+    .btn.ok { background: #16a34a; }
+    .store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+    .store-card {
+      background: rgba(30,41,59,0.9); padding: 12px; border-radius: 10px;
+      border: 1px solid rgba(148,163,184,0.2); display: grid; gap: 8px;
+    }
+    textarea {
+      width: 100%; height: 100%; min-height: 300px; background: #020617; color: #f8fafc;
+      border: 0; padding: 14px; font-size: 14px; resize: none; outline: none;
+    }
+    .taskbar {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 48px;
+      background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(148,163,184,0.2);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
+    }
+    .task-left { display: flex; align-items: center; gap: 8px; }
+    .start-btn {
+      padding: 6px 14px; border-radius: 8px; border: 0; cursor: pointer;
+      background: linear-gradient(90deg, #2563eb, #7c3aed); color: #fff; font-weight: 700;
+    }
+    .start-menu {
+      position: fixed; bottom: 56px; left: 12px; width: 260px; display: none;
+      background: rgba(15, 23, 42, 0.96); border: 1px solid rgba(148,163,184,0.3);
+      border-radius: 12px; padding: 12px; gap: 8px; box-shadow: 0 18px 40px rgba(0,0,0,0.5);
+    }
+    .start-menu.open { display: grid; }
+    .start-menu button, .start-menu a {
+      text-align: left; background: rgba(30,41,59,0.8); color: #f8fafc; border: 0;
+      padding: 9px 12px; border-radius: 8px; cursor: pointer; text-decoration: none; font-size: 14px;
+    }
+    .start-menu button:hover, .start-menu a:hover { background: #2563eb; }
+    .urlbar { display: flex; gap: 6px; padding: 8px; background: #0f172a; }
+    .urlbar input { flex: 1; padding: 6px 10px; border-radius: 6px; border: 1px solid #334155; background: #020617; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="desktop-icons" id="icons">
+    <div class="icon" onclick="openApp('minecraft')"><span class="emoji">⛏️</span>Minecraft</div>
+    <div class="icon" onclick="openApp('roblox')"><span class="emoji">🎮</span>Roblox</div>
+    <div class="icon" onclick="openApp('browser')"><span class="emoji">🌐</span>Navegador</div>
+    <div class="icon" onclick="openApp('maps')"><span class="emoji">🗺️</span>Mapas</div>
+    <div class="icon" onclick="openApp('store')"><span class="emoji">🛍️</span>Tienda</div>
+    <div class="icon" onclick="openApp('notes')"><span class="emoji">📝</span>Notas</div>
+  </div>
+
+  <div class="start-menu" id="startMenu">
+    <strong>WinXR Menú</strong>
+    <button onclick="openApp('minecraft'); toggleStart()">⛏️ Minecraft</button>
+    <button onclick="openApp('roblox'); toggleStart()">🎮 Roblox</button>
+    <button onclick="openApp('browser'); toggleStart()">🌐 Navegador Google</button>
+    <button onclick="openApp('maps'); toggleStart()">🗺️ OpenStreetMap</button>
+    <button onclick="openApp('store'); toggleStart()">🛍️ Tienda de Apps</button>
+    <button onclick="openApp('calc'); toggleStart()">🧮 Calculadora</button>
+    <a href="webxr.html">🥽 Ir a Modo WebXR / VR</a>
+  </div>
+
+  <div class="taskbar">
+    <div class="task-left">
+      <button class="start-btn" onclick="toggleStart()">WinXR</button>
+      <a class="btn alt" style="padding:6px 12px;font-size:13px;" href="webxr.html">🥽 Modo VR</a>
+    </div>
+    <div id="clock" style="font-size:13px;color:#cbd5e1;"></div>
+  </div>
+
+  <script>
+    let z = 10;
+    function toggleStart() {
+      document.getElementById("startMenu").classList.toggle("open");
+    }
+    setInterval(() => {
+      document.getElementById("clock").textContent = new Date().toLocaleTimeString();
+    }, 1000);
+
+    function createWindow(title, html, width = 760, height = 480) {
+      const win = document.createElement("div");
+      win.className = "window";
+      win.style.width = width + "px";
+      win.style.height = height + "px";
+      win.style.left = (140 + Math.random() * 80) + "px";
+      win.style.top = (40 + Math.random() * 50) + "px";
+      win.style.zIndex = ++z;
+      win.onmousedown = () => win.style.zIndex = ++z;
+
+      win.innerHTML = `
+        <div class="titlebar">
+          <strong>${title}</strong>
+          <button onclick="this.closest('.window').remove()">✕</button>
+        </div>
+        <div class="win-body">${html}</div>
+      `;
+      makeDraggable(win, win.querySelector(".titlebar"));
+      document.body.appendChild(win);
+      return win;
+    }
+
+    function makeDraggable(el, handle) {
+      let sx = 0, sy = 0, ox = 0, oy = 0, drag = false;
+      handle.onmousedown = (e) => {
+        if (e.target.tagName === "BUTTON") return;
+        drag = true; sx = e.clientX; sy = e.clientY; ox = el.offsetLeft; oy = el.offsetTop;
+      };
+      window.addEventListener("mousemove", (e) => {
+        if (!drag) return;
+        el.style.left = (ox + e.clientX - sx) + "px";
+        el.style.top = (oy + e.clientY - sy) + "px";
+      });
+      window.addEventListener("mouseup", () => drag = false);
+    }
+
+    function openApp(id) {
+      if (id === "minecraft") {
+        createWindow("⛏️ Minecraft (WebSim)", `<iframe src="https://websim.com/@Champion/minecraft-2" allow="fullscreen; pointer-lock"></iframe>`, 860, 520);
+      } else if (id === "roblox") {
+        createWindow("🎮 Roblox Launcher", `
+          <div class="pad">
+            <h3>Ejecutar Roblox</h3>
+            <p>Usa el comando oficial de protocolo para abrir Roblox en tu PC, o abre la web oficial.</p>
+            <a class="btn ok" href="roblox-player:1">Abrir Roblox en PC (roblox-player:)</a>
+            <a class="btn" href="https://www.roblox.com/home" target="_blank" rel="noopener">Abrir web oficial de Roblox</a>
+          </div>
+        `, 440, 260);
+      } else if (id === "browser") {
+        const w = createWindow("🌐 Navegador WinXR", `
+          <div class="urlbar">
+            <input value="https://www.google.com/?igu=1" />
+            <button class="btn" style="padding:6px 12px;">Ir</button>
+          </div>
+          <iframe src="https://www.google.com/?igu=1"></iframe>
+        `, 860, 520);
+        const inp = w.querySelector("input");
+        const btn = w.querySelector(".urlbar button");
+        const ifr = w.querySelector("iframe");
+        btn.onclick = () => ifr.src = inp.value;
+      } else if (id === "maps") {
+        createWindow("🗺️ Mapas (OpenStreetMap)", `
+          <iframe src="https://www.openstreetmap.org/export/embed.html?bbox=-64.75%2C10.08%2C-64.60%2C10.20&layer=mapnik"></iframe>
+        `, 820, 500);
+      } else if (id === "notes") {
+        createWindow("📝 Bloc de notas", `<textarea placeholder="Escribe tus notas aquí..."></textarea>`, 520, 380);
+      } else if (id === "calc") {
+        const w = createWindow("🧮 Calculadora", `
+          <div class="pad">
+            <input id="cexp" placeholder="Ej: 25 * 4 + 10" style="padding:10px;border-radius:8px;border:1px solid #334155;background:#020617;color:#fff;" />
+            <button class="btn" onclick="try{this.nextElementSibling.textContent='Resultado: '+eval(this.previousElementSibling.value)}catch{this.nextElementSibling.textContent='Expresión inválida'}">Calcular</button>
+            <div style="font-size:18px;font-weight:700;">Resultado: -</div>
+          </div>
+        `, 360, 240);
+      } else if (id === "store") {
+        createWindow("🛍️ Tienda de Apps WinXR", `
+          <div class="pad">
+            <div class="store-grid">
+              <div class="store-card">
+                <strong>🧮 Calculadora</strong>
+                <small>Operaciones rápidas</small>
+                <button class="btn ok" onclick="openApp('calc')">Abrir</button>
+              </div>
+              <div class="store-card">
+                <strong>📝 Bloc de notas</strong>
+                <small>Apuntes rápidos</small>
+                <button class="btn ok" onclick="openApp('notes')">Abrir</button>
+              </div>
+              <div class="store-card">
+                <strong>🥽 WinXR VR</strong>
+                <small>Habitación 3D WebXR</small>
+                <a class="btn alt" href="webxr.html">Ir a VR</a>
+              </div>
+            </div>
+          </div>
+        `, 640, 380);
+      }
+    }
+  </script>
+</body>
+</html>
